@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FinanzaCoppia">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>FinanzaCoppia</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --navy: #1a1a2e;
+      --navy2: #16213e;
+      --green: #1D9E75;
+      --green-light: #E1F5EE;
+      --green-dark: #0F6E56;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --amber-dark: #854F0B;
+      --purple: #534AB7;
+      --purple-light: #EEEDFE;
+      --purple-dark: #3C3489;
+      --red: #E24B4A;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface2: #f5f5f7;
+      --border: rgba(0,0,0,0.08);
+      --text: #1a1a2e;
+      --text2: #6e6e73;
+      --text3: #aeaeb2;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --surface: #1c1c1e;
+        --surface2: #2c2c2e;
+        --border: rgba(255,255,255,0.1);
+        --text: #f5f5f7;
+        --text2: #aeaeb2;
+        --text3: #636366;
+        --green-light: #0a3d2b;
+        --amber-light: #3d2800;
+        --purple-light: #1e1a4a;
+      }
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    #app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      background: var(--navy);
+      padding-top: var(--safe-top);
+      height: calc(44px + var(--safe-top));
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 8px;
+      color: rgba(255,255,255,0.85);
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--navy);
+      color: white;
+      padding: 0 20px 20px;
+      flex-shrink: 0;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .header h1 { font-size: 22px; font-weight: 600; }
+    .header p { font-size: 13px; opacity: 0.55; margin-top: 2px; }
+    .header-back {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.15);
+      border: none; border-radius: 50%;
+      color: white; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ── SCROLL BODY ── */
+    .body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* ── TOTALE MESE ── */
+    .totale-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+    .totale-amount { font-size: 36px; font-weight: 600; letter-spacing: -1px; margin-bottom: 14px; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .split-item {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .split-name { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+    .split-val { font-size: 17px; font-weight: 600; }
+    .split-sub { font-size: 10px; margin-top: 2px; }
+
+    /* ── ADD BTN ── */
+    .add-btn {
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-family: inherit;
+      letter-spacing: -0.2px;
+    }
+    .add-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+    /* ── SPESA ITEM ── */
+    .spese-header { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .spesa-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .spesa-item:last-child { border-bottom: none; }
+    .spesa-ico {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .ico-fam { background: var(--green-light); }
+    .ico-cop { background: var(--amber-light); }
+    .ico-per { background: var(--purple-light); }
+    .spesa-info { flex: 1; min-width: 0; }
+    .spesa-desc { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spesa-meta { font-size: 11px; color: var(--text2); margin-top: 1px; }
+    .spesa-amount { font-size: 15px; font-weight: 600; flex-shrink: 0; }
+
+    /* ── FORM ── */
+    .amount-box {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .amount-hint { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+    .amount-input {
+      background: none; border: none; outline: none;
+      font-size: 42px; font-weight: 600; letter-spacing: -1px;
+      text-align: center; width: 100%;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .amount-input::placeholder { color: var(--text3); }
+
+    .field-group { margin-bottom: 16px; }
+    .field-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+
+    .tipo-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .tipo-btn {
+      padding: 12px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .tipo-ico { font-size: 20px; display: block; margin-bottom: 4px; }
+    .tipo-lbl { font-size: 11px; color: var(--text2); font-weight: 500; }
+    .tipo-btn.sel-fam { background: var(--green-light); border-color: var(--green); }
+    .tipo-btn.sel-fam .tipo-lbl { color: var(--green-dark); }
+    .tipo-btn.sel-cop { background: var(--amber-light); border-color: var(--amber); }
+    .tipo-btn.sel-cop .tipo-lbl { color: var(--amber-dark); }
+    .tipo-btn.sel-per { background: var(--purple-light); border-color: var(--purple); }
+    .tipo-btn.sel-per .tipo-lbl { color: var(--purple-dark); }
+
+    .chi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .chi-btn {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+    }
+    .chi-name { font-size: 15px; font-weight: 600; display: block; color: var(--text); }
+    .chi-sub { font-size: 11px; color: var(--text2); display: block; margin-top: 2px; }
+    .chi-btn.sel { background: var(--navy); border-color: var(--navy); }
+    .chi-btn.sel .chi-name { color: white; }
+    .chi-btn.sel .chi-sub { color: rgba(255,255,255,0.5); }
+
+    .form-select, .form-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      font-size: 15px;
+      color: var(--text);
+      font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+    }
+    .form-select:focus, .form-input:focus { border-color: var(--navy); }
+    .form-input::placeholder { color: var(--text3); }
+
+    .save-btn {
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: -0.2px;
+    }
+    .save-btn:active { opacity: 0.85; }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      display: flex;
+      background: var(--surface);
+      border-top: 0.5px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      flex: 1; padding: 10px 0 8px;
+      background: none; border: none;
+      cursor: pointer; display: flex;
+      flex-direction: column; align-items: center; gap: 3px;
+      font-family: inherit;
+    }
+    .nav-ico { font-size: 20px; }
+    .nav-lbl { font-size: 10px; color: var(--text3); font-weight: 500; }
+    .nav-btn.active .nav-lbl { color: var(--navy); }
+    @media (prefers-color-scheme: dark) {
+      .nav-btn.active .nav-lbl { color: white; }
+    }
+
+    /* ── EXPORT ── */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-item {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .stat-lbl { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+    .stat-val { font-size: 18px; font-weight: 600; }
+    .stat-val.green { color: var(--green-dark); }
+    .stat-val.amber { color: var(--amber-dark); }
+    .stat-val.purple { color: var(--purple-dark); }
+
+    .export-btn {
+      border: none; border-radius: var(--radius);
+      padding: 15px; font-size: 15px; font-weight: 600;
+      width: 100%; cursor: pointer; font-family: inherit;
+      margin-bottom: 8px; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-csv { background: var(--green); color: white; }
+    .btn-reset { background: var(--surface2); color: var(--red); border: 1px solid var(--border); }
+
+    .info-box {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.6;
+      margin-top: 4px;
+    }
+
+    /* ── SETUP ── */
+    #screen-setup .body { display: flex; flex-direction: column; justify-content: center; }
+    .setup-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    .setup-sub { font-size: 15px; color: var(--text2); margin-bottom: 32px; line-height: 1.5; }
+    .setup-label { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--navy);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 999;
+      color: white;
+      gap: 16px;
+    }
+    #loader .logo { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
+    #loader .sub { font-size: 14px; opacity: 0.5; }
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: white;
+      padding: 10px 20px; border-radius: 20px;
+      font-size: 14px; font-weight: 500;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 100; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ── ONLINE INDICATOR ── */
+    .online-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .offline-dot { background: var(--red); }
+
+    /* ── SALDO ── */
+    .saldo-box {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+    .saldo-pos { background: var(--green-light); color: var(--green-dark); }
+    .saldo-neg { background: var(--amber-light); color: var(--amber-dark); }
+    .saldo-zero { background: var(--surface2); color: var(--text2); }
+
+    /* ── DELETE BTN ── */
+    .del-btn {
+      background: none; border: none;
+      color: var(--text3); font-size: 16px;
+      cursor: pointer; padding: 4px 6px;
+      border-radius: 6px; flex-shrink: 0;
+      line-height: 1;
+    }
+    .del-btn:active { color: var(--red); background: rgba(226,75,74,0.1); }
+
+    /* ── BADGE TIPO ── */
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 20px;
+      margin-top: 2px;
+    }
+    .badge-fam { background: var(--green-light); color: var(--green-dark); }
+    .badge-cop { background: var(--amber-light); color: var(--amber-dark); }
+    .badge-per { background: var(--purple-light); color: var(--purple-dark); }
+  </style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="logo">💶 FinanzaCoppia</div>
+  <div class="sub">Caricamento in corso...</div>
+  <div class="spinner"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="app">
+  <div class="status-bar">
+    <span id="clock">9:41</span>
+    <span>FinanzaCoppia</span>
+    <span><span class="online-dot" id="conn-dot"></span></span>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div class="screen active" id="screen-setup">
+    <div class="body">
+      <div class="setup-title">Benvenuto 👋</div>
+      <div class="setup-sub">Chi sei? Scegli il tuo profilo per sincronizzare le spese con il partner.</div>
+      <div class="field-group">
+        <div class="setup-label">Seleziona il tuo profilo</div>
+        <div class="chi-grid">
+          <button class="chi-btn" onclick="selectProfilo('A')">
+            <span class="chi-name">Giorgia</span>
+            <span class="chi-sub">Persona A</span>
+          </button>
+          <button class="chi-btn" onclick="selectProfilo('B')">
+            <span class="chi-name">Giacomo</span>
+            <span class="chi-sub">Persona B</span>
+          </button>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="setup-label">Codice famiglia (condividi con il partner)</div>
+        <input class="form-input" id="family-code" placeholder="es. giorgia-giacomo-2026" style="margin-bottom:8px;">
+      </div>
+      <div class="field-group">
+        <div class="setup-label">Quota spese familiari — Giorgia (%)</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input class="form-input" type="number" id="quota-a" placeholder="40" min="1" max="99" value="40" style="width:80px;text-align:center;">
+          <span style="font-size:13px;color:var(--text2);">Giorgia &nbsp;/&nbsp; <span id="quota-b-preview">60</span>% Giacomo</span>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px;">Basata sui redditi proporzionali. Modifica solo se necessario.</div>
+      </div>
+      <button class="save-btn" onclick="inizia()">Inizia →</button>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen" id="screen-home">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1 id="home-title">Ciao!</h1>
+          <p id="home-month"></p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="header-back" onclick="logout()" title="Esci" style="font-size:13px;">↩</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="body" id="home-body">
+      <div class="card">
+        <div class="totale-label">Totale spese del mese</div>
+        <div class="totale-amount" id="totale-mese">€ 0,00</div>
+        <div class="split-grid">
+          <div class="split-item">
+            <div class="split-name">Giorgia</div>
+            <div class="split-val" id="tot-giorgia">€ 0,00</div>
+            <div class="split-sub badge-fam" id="sub-giorgia" style="color:var(--green-dark)"></div>
+          </div>
+          <div class="split-item">
+            <div class="split-name">Giacomo</div>
+            <div class="split-val" id="tot-giacomo">€ 0,00</div>
+            <div class="split-sub" id="sub-giacomo" style="color:var(--amber-dark)"></div>
+          </div>
+        </div>
+        <div id="saldo-box" class="saldo-box saldo-zero" style="margin-top:12px;"></div>
+      </div>
+
+      <button class="add-btn" onclick="showScreen('add')">
+        <span style="font-size:22px;font-weight:300;">+</span> Aggiungi spesa
+      </button>
+
+      <div class="spese-header">Ultime spese</div>
+      <div class="card" style="padding: 4px 16px;">
+        <div id="spese-lista">
+          <div style="padding:20px 0;text-align:center;font-size:14px;color:var(--text2);">Nessuna spesa ancora 😊</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="showScreen('home')">
+        <span class="nav-ico">⌂</span>
+        <span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-btn" onclick="showScreen('add')">
+        <span class="nav-ico">+</span>
+        <span class="nav-lbl">Aggiungi</span>
+      </button>
+      <button class="nav-btn" onclick="showScreen('export')">
+        <span class="nav-ico">↗</span>
+        <span class="nav-lbl">Esporta</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ADD SCREEN -->
+  <div class="screen" id="screen-add">
+    <div class="header">
+      <div class="header-top">
+        <button class="header-back" onclick="showScreen('home')">←</button>
+        <h1>Nuova spesa</h1>
+        <div style="width:32px;"></div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="amount-box">
+        <div class="amount-hint">Importo in euro</div>
+        <input class="amount-input" type="number" id="f-importo" placeholder="0,00" min="0" step="0.01" inputmode="decimal">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Tipo di spesa</div>
+        <div class="tipo-grid">
+          <button class="tipo-btn sel-fam" onclick="selTipo(this,'FAMIGLIA')">
+            <span class="tipo-ico">🏠</span>
+            <span class="tipo-lbl">Famiglia</span>
+          </button>
+          <button class="tipo-btn" onclick="selTipo(this,'COPPIA')">
+            <span class="tipo-ico">🎁</span>
+            <span class="tipo-lbl">Coppia</span>
+          </button>
+          <button class="tipo-btn" onclick="selTipo(this,'PERSONALE')">
+            <span class="tipo-ico">👤</span>
+            <span class="tipo-lbl">Personale</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Chi paga</div>
+        <div class="chi-grid" id="chi-grid">
+          <button class="chi-btn" onclick="selChi(this,'A')">
+            <span class="chi-name">Giorgia</span>
+            <span class="chi-sub">Persona A</span>
+          </button>
+          <button class="chi-btn" onclick="selChi(this,'B')">
+            <span class="chi-name">Giacomo</span>
+            <span class="chi-sub">Persona B</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Categoria</div>
+        <select class="form-select" id="f-cat">
+          <option>Spesa Alimentare</option>
+          <option>Ristoranti/Svago</option>
+          <option>Casa/Manutenzione</option>
+          <option>Trasporti</option>
+          <option>Salute/Farmacia</option>
+          <option>Abbonamenti</option>
+          <option>Cura Personale</option>
+          <option>Abbigliamento</option>
+          <option>Regali</option>
+          <option>Vacanze</option>
+          <option>Formazione</option>
+          <option>Altro</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Descrizione (opzionale)</div>
+        <input class="form-input" type="text" id="f-desc" placeholder="es. Supermercato Eurospin">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Data</div>
+        <input class="form-input" type="date" id="f-data">
+      </div>
+
+      <button class="save-btn" onclick="salva()">✓ Salva spesa</button>
+      <div style="height:20px;"></div>
+    </div>
+  </div>
+
+  <!-- EXPORT SCREEN -->
+  <div class="screen" id="screen-export">
+    <div class="header">
+      <h1>Esporta</h1>
+      <p id="exp-subtitle">Mese corrente</p>
+    </div>
+
+    <div class="body">
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="stat-lbl">Totale mese</div>
+          <div class="stat-val" id="exp-tot">€ 0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-lbl">Voci inserite</div>
+          <div class="stat-val" id="exp-n">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-lbl">🏠 Famiglia</div>
+          <div class="stat-val green" id="exp-fam">€ 0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-lbl">🎁 Coppia</div>
+          <div class="stat-val amber" id="exp-cop">€ 0</div>
+        </div>
+        <div class="stat-item" style="grid-column: span 2;">
+          <div class="stat-lbl">👤 Personale</div>
+          <div class="stat-val purple" id="exp-per">€ 0</div>
+        </div>
+      </div>
+
+      <button class="export-btn btn-csv" onclick="esportaCSV()">↓ Scarica CSV per Excel</button>
+      <button class="export-btn btn-reset" onclick="resetMese()" style="margin-top:4px;">🗑 Reset mese (dopo import)</button>
+
+      <div class="info-box">
+        <strong>Come importare:</strong><br>
+        1. Scarica il CSV<br>
+        2. Apri il tuo gestionale Excel/Google Sheets<br>
+        3. Incolla le righe nel foglio <strong>SPESE</strong> dalla prima riga vuota
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="showScreen('home')">
+        <span class="nav-ico">⌂</span>
+        <span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-btn" onclick="showScreen('add')">
+        <span class="nav-ico">+</span>
+        <span class="nav-lbl">Aggiungi</span>
+      </button>
+      <button class="nav-btn active" onclick="showScreen('export')">
+        <span class="nav-ico">↗</span>
+        <span class="nav-lbl">Esporta</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+// ── FIREBASE CONFIG ──────────────────────────────────────────────────────────
+// ⚠️  ISTRUZIONI: Sostituisci questa configurazione con la tua da Firebase Console
+// Vai su: https://console.firebase.google.com → crea progetto → aggiungi app web → copia config
+const firebaseConfig = {
+  apiKey: "AIzaSyDg51rpSxurG7bopOYpyweHk0IsregDXo0",
+  authDomain: "finanza-2026-318e1.firebaseapp.com",
+  projectId: "finanza-2026-318e1",
+  storageBucket: "finanza-2026-318e1.firebasestorage.app",
+  messagingSenderId: "229752440264",
+  appId: "1:229752440264:web:bb1377db3025bf73b96cfd",
+  measurementId: "G-LPQ3H25BCC"
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let db, unsubscribe;
+let profilo = null;
+let familyCode = null;
+let spese = [];
+let tipoSel = 'FAMIGLIA';
+let chiSel = 'A';
+let quotaA = 0.4; // default 40% Giorgia
+
+const NOMI = { A: 'Giorgia', B: 'Giacomo' };
+const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // Clock
+  setInterval(() => {
+    const d = new Date();
+    document.getElementById('clock').textContent =
+      d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+  }, 1000);
+
+  // Online status
+  window.addEventListener('online', () => document.getElementById('conn-dot').classList.remove('offline-dot'));
+  window.addEventListener('offline', () => document.getElementById('conn-dot').classList.add('offline-dot'));
+
+  // Default date
+  document.getElementById('f-data').valueAsDate = new Date();
+
+  // Check saved session
+  profilo = localStorage.getItem('fc_profilo');
+  familyCode = localStorage.getItem('fc_family');
+  const savedQuota = localStorage.getItem('fc_quota_a');
+  if (savedQuota) {
+    quotaA = parseFloat(savedQuota);
+    document.getElementById('quota-a').value = Math.round(quotaA * 100);
+  }
+
+  // Live preview quota-b
+  document.getElementById('quota-a').addEventListener('input', function() {
+    const v = Math.min(99, Math.max(1, parseInt(this.value)||40));
+    document.getElementById('quota-b-preview').textContent = 100 - v;
+  });
+
+  // Init Firebase
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    db.enablePersistence().catch(() => {});
+
+    if (profilo && familyCode) {
+      avvia();
+    } else {
+      document.getElementById('loader').style.display = 'none';
+    }
+  } catch(e) {
+    document.getElementById('loader').innerHTML =
+      '<div class="logo">⚠️</div><div class="sub" style="text-align:center;padding:0 20px;">Firebase non configurato.<br>Vedi le istruzioni nel file README.</div>';
+  }
+});
+
+// ── SETUP ────────────────────────────────────────────────────────────────────
+function selectProfilo(p) {
+  profilo = p;
+  document.querySelectorAll('#screen-setup .chi-btn').forEach(b => b.classList.remove('sel'));
+  event.currentTarget.classList.add('sel');
+}
+
+function inizia() {
+  if (!profilo) { showToast('Scegli il tuo profilo'); return; }
+  const code = document.getElementById('family-code').value.trim().toLowerCase().replace(/\s+/g,'-');
+  if (!code) { showToast('Inserisci un codice famiglia'); return; }
+  const quotaVal = parseInt(document.getElementById('quota-a').value) || 40;
+  if (quotaVal < 1 || quotaVal > 99) { showToast('Quota deve essere tra 1 e 99'); return; }
+  familyCode = code;
+  quotaA = quotaVal / 100;
+  localStorage.setItem('fc_profilo', profilo);
+  localStorage.setItem('fc_family', familyCode);
+  localStorage.setItem('fc_quota_a', quotaA);
+  avvia();
+}
+
+function avvia() {
+  chiSel = profilo;
+  // Auto-select chi paga = current user
+  setTimeout(() => {
+    document.querySelectorAll('#chi-grid .chi-btn').forEach(b => {
+      if (b.querySelector('.chi-sub').textContent.includes(profilo === 'A' ? 'A' : 'B')) {
+        b.classList.add('sel');
+      }
+    });
+  }, 100);
+
+  ascoltaSpese();
+  showScreen('home');
+  document.getElementById('loader').style.display = 'none';
+}
+
+function logout() {
+  if (!confirm('Vuoi cambiare profilo?')) return;
+  if (unsubscribe) unsubscribe();
+  localStorage.removeItem('fc_profilo');
+  localStorage.removeItem('fc_family');
+  localStorage.removeItem('fc_quota_a');
+  profilo = null; familyCode = null; spese = []; quotaA = 0.4;
+  showScreen('setup');
+}
+
+// ── FIRESTORE ────────────────────────────────────────────────────────────────
+function getMeseId() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+function ascoltaSpese() {
+  if (unsubscribe) unsubscribe();
+  const meseId = getMeseId();
+  unsubscribe = db.collection('famiglie').doc(familyCode)
+    .collection('spese')
+    .where('mese', '==', meseId)
+    .orderBy('ts', 'desc')
+    .onSnapshot(snap => {
+      spese = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      aggiornaUI();
+    }, err => {
+      if (err.code === 'failed-precondition') {
+        showToast('Crea un indice su Firestore (vedi console)');
+      }
+    });
+}
+
+async function salva() {
+  const importoRaw = parseFloat(document.getElementById('f-importo').value);
+  if (!importoRaw || importoRaw <= 0) {
+    showToast('Inserisci un importo valido');
+    document.getElementById('f-importo').focus();
+    return;
+  }
+  const importo = Math.round(importoRaw * 100) / 100;
+  const cat = document.getElementById('f-cat').value;
+  const desc = document.getElementById('f-desc').value.trim() || cat;
+  const dataVal = document.getElementById('f-data').value;
+  const meseId = getMeseId();
+
+  const spesa = {
+    importo, categoria: cat, descrizione: desc,
+    chi: chiSel, tipo: tipoSel,
+    data: dataVal, mese: meseId,
+    ts: firebase.firestore.FieldValue.serverTimestamp(),
+    inseritoDa: profilo
+  };
+
+  try {
+    await db.collection('famiglie').doc(familyCode).collection('spese').add(spesa);
+    document.getElementById('f-importo').value = '';
+    document.getElementById('f-desc').value = '';
+    document.getElementById('f-data').valueAsDate = new Date();
+    showToast('✓ Spesa salvata!');
+    showScreen('home');
+  } catch(e) {
+    showToast('Errore nel salvataggio');
+  }
+}
+
+async function deleteSpesa(id) {
+  if (!confirm('Eliminare questa spesa?')) return;
+  try {
+    await db.collection('famiglie').doc(familyCode).collection('spese').doc(id).delete();
+    showToast('Spesa eliminata');
+  } catch(e) {
+    showToast('Errore eliminazione');
+  }
+}
+
+async function resetMese() {
+  if (!confirm('Eliminare tutte le spese del mese dopo averle importate?')) return;
+  const meseId = getMeseId();
+  const snap = await db.collection('famiglie').doc(familyCode).collection('spese')
+    .where('mese', '==', meseId).get();
+  const batch = db.batch();
+  snap.docs.forEach(d => batch.delete(d.ref));
+  await batch.commit();
+  showToast('Mese resettato');
+}
+
+// ── UI ───────────────────────────────────────────────────────────────────────
+function aggiornaUI() {
+  const d = new Date();
+  const nomeUtente = NOMI[profilo] || '';
+  document.getElementById('home-title').textContent = `Ciao, ${nomeUtente}!`;
+  document.getElementById('home-month').textContent = `${MESI[d.getMonth()]} ${d.getFullYear()}`;
+
+  const totale = spese.reduce((s,x) => s + (x.importo||0), 0);
+  const totGior = spese.filter(x=>x.chi==='A').reduce((s,x)=>s+(x.importo||0),0);
+  const totGiac = spese.filter(x=>x.chi==='B').reduce((s,x)=>s+(x.importo||0),0);
+
+  document.getElementById('totale-mese').textContent = fmt(totale);
+  document.getElementById('tot-giorgia').textContent = fmt(totGior);
+  document.getElementById('tot-giacomo').textContent = fmt(totGiac);
+
+  // Saldo proporzionale basato su quota configurata
+  const famTot = spese.filter(x=>x.tipo==='FAMIGLIA').reduce((s,x)=>s+(x.importo||0),0);
+  const quotaGior = famTot * quotaA;
+  const pagatoGior = spese.filter(x=>x.chi==='A'&&x.tipo==='FAMIGLIA').reduce((s,x)=>s+(x.importo||0),0);
+  const saldo = pagatoGior - quotaGior;
+  const pctA = Math.round(quotaA * 100);
+  const pctB = 100 - pctA;
+  const saldoBox = document.getElementById('saldo-box');
+  if (Math.abs(saldo) < 0.5) {
+    saldoBox.textContent = `✓ Siete in pari (quota ${pctA}%/${pctB}%)`;
+    saldoBox.className = 'saldo-box saldo-zero';
+  } else if (saldo > 0) {
+    saldoBox.textContent = `Giacomo deve € ${Math.abs(saldo).toFixed(2)} a Giorgia`;
+    saldoBox.className = 'saldo-box saldo-pos';
+  } else {
+    saldoBox.textContent = `Giorgia deve € ${Math.abs(saldo).toFixed(2)} a Giacomo`;
+    saldoBox.className = 'saldo-box saldo-neg';
+  }
+
+  // Lista spese
+  const lista = document.getElementById('spese-lista');
+  if (spese.length === 0) {
+    lista.innerHTML = '<div style="padding:20px 0;text-align:center;font-size:14px;color:var(--text2);">Nessuna spesa ancora 😊</div>';
+    return;
+  }
+  const tipoIco = { FAMIGLIA: '🏠', COPPIA: '🎁', PERSONALE: '👤' };
+  const tipoCls = { FAMIGLIA: 'ico-fam', COPPIA: 'ico-cop', PERSONALE: 'ico-per' };
+  const badgeCls = { FAMIGLIA: 'badge-fam', COPPIA: 'badge-cop', PERSONALE: 'badge-per' };
+
+  lista.innerHTML = spese.slice(0,12).map(s => `
+    <div class="spesa-item">
+      <div class="spesa-ico ${tipoCls[s.tipo]||'ico-fam'}">${tipoIco[s.tipo]||'🏠'}</div>
+      <div class="spesa-info">
+        <div class="spesa-desc">${s.descrizione}</div>
+        <div class="spesa-meta">${s.data||''} · ${NOMI[s.chi]||s.chi}
+          <span class="badge ${badgeCls[s.tipo]||''}">${s.tipo}</span>
+        </div>
+      </div>
+      <div class="spesa-amount">${fmt(s.importo)}</div>
+      <button class="del-btn" onclick="deleteSpesa('${s.id}')" title="Elimina">×</button>
+    </div>
+  `).join('');
+
+  // Export stats
+  aggiornaExport();
+}
+
+function aggiornaExport() {
+  const d = new Date();
+  document.getElementById('exp-subtitle').textContent = `${MESI[d.getMonth()]} ${d.getFullYear()}`;
+  const tot = spese.reduce((s,x)=>s+(x.importo||0),0);
+  const fam = spese.filter(x=>x.tipo==='FAMIGLIA').reduce((s,x)=>s+(x.importo||0),0);
+  const cop = spese.filter(x=>x.tipo==='COPPIA').reduce((s,x)=>s+(x.importo||0),0);
+  const per = spese.filter(x=>x.tipo==='PERSONALE').reduce((s,x)=>s+(x.importo||0),0);
+  document.getElementById('exp-tot').textContent = fmt(tot);
+  document.getElementById('exp-n').textContent = spese.length;
+  document.getElementById('exp-fam').textContent = fmt(fam);
+  document.getElementById('exp-cop').textContent = fmt(cop);
+  document.getElementById('exp-per').textContent = fmt(per);
+}
+
+function esportaCSV() {
+  if (spese.length === 0) { showToast('Nessuna spesa da esportare'); return; }
+  const d = new Date();
+  const mese = `${MESI[d.getMonth()]} ${d.getFullYear()}`;
+  const header = 'DATA,CATEGORIA,DESCRIZIONE,IMPORTO,CHI_PAGA,TIPO_SPESA,TIPO,PRIORITA';
+  const rows = spese.map(s =>
+    `${s.data},${s.categoria},"${s.descrizione}",${(s.importo||0).toFixed(2)},${s.chi},Variabile,${s.tipo},Normale`
+  );
+  const csv = '\uFEFF' + [header, ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `spese_${mese.replace(' ','_')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV scaricato!');
+}
+
+// ── FORM HELPERS ─────────────────────────────────────────────────────────────
+function selTipo(btn, val) {
+  tipoSel = val;
+  document.querySelectorAll('.tipo-btn').forEach(b => b.className = 'tipo-btn');
+  if (val === 'FAMIGLIA') btn.classList.add('sel-fam');
+  else if (val === 'COPPIA') btn.classList.add('sel-cop');
+  else btn.classList.add('sel-per');
+}
+
+function selChi(btn, val) {
+  chiSel = val;
+  document.querySelectorAll('.chi-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navMap = { home: 0, add: 1, export: 2 };
+  const idx = navMap[name];
+  if (idx !== undefined) {
+    const navBtns = document.querySelectorAll('.nav-btn');
+    if (navBtns[idx]) navBtns[idx].classList.add('active');
+  }
+  if (name === 'add') {
+    setTimeout(() => document.getElementById('f-importo').focus(), 300);
+    // Auto-select current user as payer
+    document.querySelectorAll('#chi-grid .chi-btn').forEach((b, i) => {
+      b.classList.remove('sel');
+      if ((i === 0 && profilo === 'A') || (i === 1 && profilo === 'B')) b.classList.add('sel');
+    });
+    chiSel = profilo;
+  }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function fmt(n) {
+  return '€ ' + (n||0).toFixed(2).replace('.', ',');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
